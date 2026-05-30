@@ -1,0 +1,51 @@
+{
+  "name": "brightcommons-storefront",
+  "version": "1.0.0",
+  "description": "Next.js storefront for Bright Commons ethical digital store",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^14.0.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "@medusajs/medusa-js": "^1.0.0",
+    "@medusajs/nextjs-starter": "^1.0.0",
+    "@headlessui/react": "^1.7.17",
+    "@heroicons/react": "^2.0.18",
+    "tailwindcss": "^3.3.0",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.31",
+    "clsx": "^2.0.0",
+    "framer-motion": "^10.16.4",
+    "react-hook-form": "^7.47.0",
+    "zod": "^3.22.4",
+    "@hookform/resolvers": "^3.3.2",
+    "stripe": "^14.5.0",
+    "@stripe/stripe-js": "^2.1.11",
+    "react-hot-toast": "^2.4.1",
+    "date-fns": "^2.30.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "typescript": "^5.0.0",
+    "eslint": "^8.0.0",
+    "eslint-config-next": "^14.0.0"
+  },
+  "keywords": [
+    "nextjs",
+    "ecommerce",
+    "ethical",
+    "sustainability",
+    "digital-products"
+  ],
+  "author": "Bright Commons",
+  "license": "MIT"
+}

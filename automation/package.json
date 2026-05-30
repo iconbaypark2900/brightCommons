@@ -1,0 +1,34 @@
+{
+  "name": "brightcommons-automation",
+  "version": "1.0.0",
+  "description": "n8n workflows and automation scripts for Bright Commons",
+  "main": "index.js",
+  "scripts": {
+    "start": "n8n start",
+    "dev": "n8n start --tunnel",
+    "import": "n8n import:workflow --input=workflows/",
+    "export": "n8n export:workflow --output=workflows/"
+  },
+  "dependencies": {
+    "n8n": "^1.0.0",
+    "axios": "^1.6.0",
+    "stripe": "^14.5.0",
+    "nodemailer": "^6.9.0",
+    "aws-sdk": "^2.1500.0",
+    "puppeteer": "^21.5.0",
+    "pandoc": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "keywords": [
+    "n8n",
+    "automation",
+    "ecommerce",
+    "digital-delivery",
+    "workflows"
+  ],
+  "author": "Bright Commons",
+  "license": "MIT"
+}

@@ -1,0 +1,327 @@
+{
+  "name": "Digital Product Delivery",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "order-fulfilled",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Order Fulfilled Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "order-fulfilled"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "is-digital-product",
+              "leftValue": "={{ $json.body.data.items[0].type }}",
+              "rightValue": "digital",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-digital-product",
+      "name": "Check if Digital Product",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.MEDUSA_BACKEND_URL }}/admin/orders/{{ $json.body.data.id }}/fulfillments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "medusaApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.MEDUSA_ADMIN_TOKEN }}"
+            }
+          ]
+        },
+        "sendQuery": false,
+        "queryParameters": {
+          "parameters": []
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "items",
+              "value": "={{ $json.body.data.items }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-fulfillment-details",
+      "name": "Get Fulfillment Details",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 200]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.S3_ENDPOINT }}/{{ $env.S3_BUCKET }}/digital/{{ $json.body.data.items[0].product_id }}/v1/",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "aws",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": []
+        },
+        "sendQuery": false,
+        "queryParameters": {
+          "parameters": []
+        },
+        "sendBody": false,
+        "options": {}
+      },
+      "id": "get-digital-assets",
+      "name": "Get Digital Assets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.MEDUSA_BACKEND_URL }}/admin/fulfillments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "medusaApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.MEDUSA_ADMIN_TOKEN }}"
+            }
+          ]
+        },
+        "sendQuery": false,
+        "queryParameters": {
+          "parameters": []
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "order_id",
+              "value": "={{ $json.body.data.id }}"
+            },
+            {
+              "name": "items",
+              "value": "={{ $json.body.data.items }}"
+            },
+            {
+              "name": "location_id",
+              "value": "{{ $env.DIGITAL_FULFILLMENT_LOCATION_ID }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "create-fulfillment",
+      "name": "Create Fulfillment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 200]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.MEDUSA_BACKEND_URL }}/admin/fulfillments/{{ $json.id }}/shipments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "medusaApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.MEDUSA_ADMIN_TOKEN }}"
+            }
+          ]
+        },
+        "sendQuery": false,
+        "queryParameters": {
+          "parameters": []
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "fulfillment_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "tracking_numbers",
+              "value": "DIGITAL-{{ $json.body.data.id }}-{{ $now.format('YYYYMMDDHHmmss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "create-shipment",
+      "name": "Create Digital Shipment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 200]
+    },
+    {
+      "parameters": {
+        "fromEmail": "{{ $env.EMAIL_FROM }}",
+        "toEmail": "={{ $json.body.data.customer.email }}",
+        "subject": "Your Digital Products Are Ready! 🌱",
+        "emailType": "html",
+        "message": "={{ $json.body.data.customer.first_name }}, your digital products are ready for download!",
+        "options": {
+          "template": "digital-delivery",
+          "templateData": {
+            "customer_name": "={{ $json.body.data.customer.first_name }}",
+            "order_id": "={{ $json.body.data.id }}",
+            "download_links": "={{ $json.body.data.items }}",
+            "tracking_number": "DIGITAL-{{ $json.body.data.id }}-{{ $now.format('YYYYMMDDHHmmss') }}"
+          }
+        }
+      },
+      "id": "send-delivery-email",
+      "name": "Send Delivery Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1560, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"success\", \"message\": \"Digital products delivered successfully\", \"order_id\": $json.body.data.id } }}"
+      },
+      "id": "webhook-response",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1780, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"skipped\", \"message\": \"Not a digital product order\", \"order_id\": $json.body.data.id } }}"
+      },
+      "id": "skip-response",
+      "name": "Skip Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [680, 400]
+    }
+  ],
+  "connections": {
+    "Order Fulfilled Webhook": {
+      "main": [
+        [
+          {
+            "node": "Check if Digital Product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Digital Product": {
+      "main": [
+        [
+          {
+            "node": "Get Fulfillment Details",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Fulfillment Details": {
+      "main": [
+        [
+          {
+            "node": "Get Digital Assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Digital Assets": {
+      "main": [
+        [
+          {
+            "node": "Create Fulfillment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Fulfillment": {
+      "main": [
+        [
+          {
+            "node": "Create Digital Shipment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Digital Shipment": {
+      "main": [
+        [
+          {
+            "node": "Send Delivery Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Delivery Email": {
+      "main": [
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2024-01-01T00:00:00.000Z",
+  "versionId": "1"
+}

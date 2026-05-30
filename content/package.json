@@ -1,0 +1,37 @@
+{
+  "name": "brightcommons-content",
+  "version": "1.0.0",
+  "description": "Content pipeline for generating and managing digital assets",
+  "main": "index.js",
+  "scripts": {
+    "build": "node scripts/build-content.js",
+    "generate": "node scripts/generate-assets.js",
+    "validate": "node scripts/validate-content.js",
+    "upload": "node scripts/upload-assets.js"
+  },
+  "dependencies": {
+    "pandoc": "^0.1.0",
+    "puppeteer": "^21.5.0",
+    "exceljs": "^4.4.0",
+    "notion-client": "^2.2.0",
+    "aws-sdk": "^2.1500.0",
+    "sharp": "^0.32.6",
+    "marked": "^9.1.0",
+    "yaml": "^2.3.4",
+    "chalk": "^4.1.2",
+    "ora": "^5.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "keywords": [
+    "content-pipeline",
+    "digital-assets",
+    "pdf-generation",
+    "excel-templates",
+    "automation"
+  ],
+  "author": "Bright Commons",
+  "license": "MIT"
+}
